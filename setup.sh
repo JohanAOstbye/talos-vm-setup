@@ -30,6 +30,8 @@ mkdir -p /etc/haproxy/{certs,ca,jwks}
 sed "s/<tenant-id>/$TENANT_ID/" "$DIR/haproxy-jwks.sh" > /usr/local/bin/haproxy-jwks.sh
 chmod +x /usr/local/bin/haproxy-jwks.sh
 echo '0 * * * * root /usr/local/bin/haproxy-jwks.sh' > /etc/cron.d/haproxy-jwks
+grep -q jwks.cfg /etc/default/haproxy 2>/dev/null \
+    || echo 'EXTRAOPTS="-S /run/haproxy-master.sock -f /etc/haproxy/jwks.cfg"' >> /etc/default/haproxy
 /usr/local/bin/haproxy-jwks.sh || true # haproxy has no config yet, reload may fail
 
 talosctl version --client --short
