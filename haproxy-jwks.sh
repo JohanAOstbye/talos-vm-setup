@@ -10,7 +10,9 @@ curl -fsS "https://login.microsoftonline.com/<tenant-id>/discovery/v2.0/keys" \
     | jq -r '.keys[] | "\(.kid) \(.x5c[0])"' \
     | while read -r kid x5c; do
         [[ $kid =~ ^[A-Za-z0-9_-]+$ ]] || continue
-        printf -- '-----BEGIN CERTIFICATE-----\n%s\n-----END CERTIFICATE-----\n' "$(fold -w64 <<<"$x5c")" > "$tmp/$kid.pem"
+        # jwt_verify reads a PUBLIC KEY PEM, not a certificate
+        printf -- '-----BEGIN CERTIFICATE-----\n%s\n-----END CERTIFICATE-----\n' "$(fold -w64 <<<"$x5c")" \
+            | openssl x509 -pubkey -noout > "$tmp/$kid.pem"
     done
 
 ls "$tmp"/*.pem >/dev/null # fail rather than wipe keys if none came back
